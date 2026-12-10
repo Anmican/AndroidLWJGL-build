@@ -83,5 +83,11 @@ set(ENABLE_OPT ON CACHE BOOL "" FORCE)
 add_subdirectory("${SOURCES}/shaderc" shaderc EXCLUDE_FROM_ALL)
 set_target_properties(shaderc_shared PROPERTIES OUTPUT_NAME shaderc VERSION "" SOVERSION "")
 
-install(TARGETS lwjgl lwjgl_opengl lwjgl_stb lwjgl_vma freetype OpenAL
-    shaderc_shared spirv-cross-c-shared LIBRARY DESTINATION arm64-v8a COMPONENT natives)
+install(TARGETS lwjgl LIBRARY DESTINATION arm64-v8a COMPONENT lwjgl)
+install(TARGETS lwjgl_opengl LIBRARY DESTINATION arm64-v8a COMPONENT opengl)
+install(TARGETS lwjgl_stb LIBRARY DESTINATION arm64-v8a COMPONENT stb)
+install(TARGETS lwjgl_vma LIBRARY DESTINATION arm64-v8a COMPONENT vma)
+install(TARGETS freetype LIBRARY DESTINATION arm64-v8a COMPONENT freetype)
+install(TARGETS OpenAL LIBRARY DESTINATION arm64-v8a COMPONENT openal)
+install(TARGETS shaderc_shared LIBRARY DESTINATION arm64-v8a COMPONENT shaderc)
+install(TARGETS spirv-cross-c-shared LIBRARY DESTINATION arm64-v8a COMPONENT spvc)

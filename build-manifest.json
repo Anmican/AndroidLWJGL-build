@@ -1,0 +1,68 @@
+{
+  "lwjgl": {
+    "version": "3.4.3",
+    "compatibleVersions": [
+      "3.4.3",
+      "3.4.3-mojang"
+    ]
+  },
+  "overrides": {
+    "org.lwjgl:lwjgl-freetype": {
+      "compatibleVersions": [
+        "3.4.3",
+        "3.4.3-mojang-2.15.0"
+      ]
+    }
+  },
+  "sources": {
+    "lwjgl": {
+      "repo": "LWJGL/lwjgl3",
+      "ref": "3.4.3",
+      "sha256": "039b5c4b9ef1927d56f6e63909ef3cbfba130d9f0294af37440d831048d2e724"
+    },
+    "libffi": {
+      "repo": "libffi/libffi",
+      "ref": "v3.8.0",
+      "sha256": "bf40d752d8f5fd4505bcd1c7d4208ea87fd12c91f087e359651c776748352dc0"
+    },
+    "freetype": {
+      "repo": "freetype/freetype",
+      "ref": "VER-2-15-0",
+      "sha256": "87c7f1f8699b91e89f773f7dcfa505b044e1dae67f62a55d4e29c3afdcac4fb8",
+      "version": "2.15.0"
+    },
+    "openal": {
+      "repo": "kcat/openal-soft",
+      "ref": "1.25.2",
+      "sha256": "fb27e5839aa11f0e5b9d33756965291fad5d6909ab928ea1f796f4a1a6877894",
+      "version": "1.25.2"
+    },
+    "shaderc": {
+      "repo": "google/shaderc",
+      "ref": "v2026.3",
+      "sha256": "ee493ccf1b3038b4ef2fe024664c5eb2dc4bcc1f6b05b33e3909de0e19c81024",
+      "version": "2026.3"
+    },
+    "spvc": {
+      "repo": "KhronosGroup/SPIRV-Cross",
+      "ref": "vulkan-sdk-1.4.341.0",
+      "sha256": "b2665ac9ddb65ff75a7ca2f6d410e73da443692742a1e3a5b7728ca6069a400c",
+      "version": "1.4.341.0"
+    },
+    "glslang": {
+      "repo": "KhronosGroup/glslang",
+      "ref": "168d452a4f460d24b588fed08477a81c44ee27a1",
+      "sha256": "c167b2474af06cbab93abae8249efaf88fb79a09f30488e2a24d399e4258ce7a"
+    },
+    "spirv-tools": {
+      "repo": "KhronosGroup/SPIRV-Tools",
+      "ref": "b707790a898e44038547df54580022fc1cf89c3d",
+      "sha256": "05d8af89737bde57571c48dbd36714c9f520a69623e14de72c3be6b600e277d6"
+    },
+    "spirv-headers": {
+      "repo": "KhronosGroup/SPIRV-Headers",
+      "ref": "29981f65241605e08b0ede4cfeb999fe3b723c6a",
+      "sha256": "232899f1ad4104fb5bc377b94596c7621575eee62ad9a9e8f929b63a7dd8a7ad"
+    }
+  }
+}

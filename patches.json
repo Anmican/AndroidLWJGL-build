@@ -6,6 +6,12 @@
     "reason": "glslang tests this at configure time; a generator expression is truthy even when skip-install is enabled. Install only our runtime targets."
   },
   {
+    "file": "shaderc/libshaderc/CMakeLists.txt",
+    "before": "target_link_libraries(shaderc_shared PRIVATE ${SHADERC_LIBS})",
+    "after": "set(SHADERC_SHARED_LIBS ${SHADERC_LIBS})\nlist(REMOVE_ITEM SHADERC_SHARED_LIBS SPIRV-Tools)\ntarget_link_libraries(shaderc_shared PRIVATE ${SHADERC_SHARED_LIBS}\n  -Wl,--whole-archive SPIRV-Tools -Wl,--no-whole-archive)",
+    "reason": "LWJGL resolves SPIRV-Tools functions that Shaderc does not call, so retain their archive members in libshaderc.so."
+  },
+  {
     "file": "lwjgl/modules/lwjgl/core/src/main/c/linux/liburing/include/liburing/compat.h",
     "before": "struct __kernel_timespec {\n\tint64_t\t\ttv_sec;\n\tlong long\ttv_nsec;\n};",
     "after": "#include <linux/time_types.h>",
