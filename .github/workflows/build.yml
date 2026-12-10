@@ -16,7 +16,7 @@ jobs:
     env:
       NDK_VERSION: 28.2.13676358
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
@@ -29,7 +29,7 @@ jobs:
           key: sources-${{ runner.os }}-${{ hashFiles('build-manifest.json', 'patches.json') }}
       - name: Build and audit arm64 libraries
         run: python build.py --ndk "$ANDROID_HOME/ndk/$NDK_VERSION" --sdk "$ANDROID_HOME" --jobs 2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lwjgl-android-arm64
           if-no-files-found: error
@@ -51,7 +51,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: lwjgl-android-arm64
           path: release
