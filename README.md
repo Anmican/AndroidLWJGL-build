@@ -17,7 +17,7 @@
 | `libshaderc.so` | `org.lwjgl:lwjgl-shaderc` | shaderc 2026.3；静态包含 glslang 和 SPIRV-Tools |
 | `libspirv-cross-c-shared.so` | `org.lwjgl:lwjgl-spvc` | SPIRV-Cross C API 0.68.0（`vulkan-sdk-1.4.341.0`） |
 
-若产物依赖 `libc++_shared.so`，脚本还会从同一 NDK 复制 `arm64-v8a/libc++_shared.so` 作为运行时依赖（不列入 `manifest.json` 的 `libraries` 列表）。没有额外的动态 `libffi.so`。
+部分组件依赖 `libc++_shared.so`，该 C++ 运行时库由宿主启动器（如 AnmicanLauncher）APK 统一提供，**不再随本仓库的 ZIP 重复打包分发**；也没有额外的动态 `libffi.so`。
 
 不构建 SDL（由 [SDL 官方 Release](https://github.com/libsdl-org/SDL/releases) 单独引入），也不构建 jemalloc / jtracy / GLFW。
 游戏侧使用 `-Dorg.lwjgl.system.allocator=system`，不开启 `--tracy`。
@@ -70,7 +70,7 @@ python build.py --only freetype --ndk /path/to/ndk --sdk /path/to/sdk
 
 Release 附件：
 
-- `lwjgl-3.4.3-android-arm64.zip`：轻量运行时包，仅包含 `manifest.json`、`arm64-v8a/*.so`（及按需附带的 `libc++_shared.so`）与 `licenses/`。
+- `lwjgl-3.4.3-android-arm64.zip`：轻量运行时包，仅包含 `manifest.json`、`arm64-v8a/*.so` 与 `licenses/`。
 - `lwjgl-3.4.3-sources.zip`：完整对应源码归档（`sources/`）、构建脚本与配置（`build-recipe/`）以及全量第三方许可证（`licenses/`），满足 LGPL 等开源合规及离线重建需求。
 - `manifest.json`：运行时 ZIP 内的标准交换清单副本。
 - `SHA256SUMS`：全部发布 ZIP 的 SHA-256 校验文件。

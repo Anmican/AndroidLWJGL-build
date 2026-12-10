@@ -274,13 +274,8 @@ def resolve_replaces(override):
     return {'sha256': hashes, 'reason': reason}
 
 
-def collect_licenses(dist_licenses, ndk, source_names, include_ndk_notices):
+def collect_licenses(dist_licenses, source_names):
     dist_licenses.mkdir(parents=True, exist_ok=True)
-    if include_ndk_notices:
-        for notice in ('NOTICE', 'NOTICE.toolchain'):
-            ndk_notice = ndk / notice
-            if ndk_notice.is_file():
-                shutil.copy2(ndk_notice, dist_licenses / ('Android-NDK-' + notice))
     for name in source_names:
         source = SOURCES / name
         for path in source.rglob('*'):
@@ -314,7 +309,6 @@ def audit_and_package(ndk, config, selected_keys, package_sources):
         raise RuntimeError(f'Unknown override artifact(s): {sorted(unknown_overrides)}')
 
     libraries = []
-    needs_libcxx = False
     license_sources = []
 
     for key in selected_keys:
@@ -333,8 +327,6 @@ def audit_and_package(ndk, config, selected_keys, package_sources):
         for line in elf.splitlines():
             if line.strip().startswith('LOAD') and int(line.split()[-1], 16) < 16384:
                 raise RuntimeError('ELF segment alignment below 16 KiB: ' + name)
-        if 'libc++_shared.so' in needed:
-            needs_libcxx = True
 
         exports = subprocess.check_output([str(nm), '-D', '--defined-only', str(file)], text=True)
         exported = set(line.split()[-1] for line in exports.splitlines() if line.strip())
@@ -394,18 +386,6 @@ def audit_and_package(ndk, config, selected_keys, package_sources):
                 license_sources.append(src)
 
     packaged_so_files = [output / LIBRARY_SPECS[key]['filename'] for key in selected_keys]
-    if needs_libcxx:
-        runtime = tools.parent / 'sysroot/usr/lib/aarch64-linux-android/libc++_shared.so'
-        runtime_output = output / runtime.name
-        shutil.copy2(runtime, runtime_output)
-        run([strip, '--strip-unneeded', runtime_output])
-        runtime_elf = subprocess.check_output([str(readelf), '-h', '-d', '-l', str(runtime_output)], text=True)
-        if 'AArch64' not in runtime_elf:
-            raise RuntimeError('Incorrect libc++ architecture')
-        for line in runtime_elf.splitlines():
-            if line.strip().startswith('LOAD') and int(line.split()[-1], 16) < 16384:
-                raise RuntimeError('libc++ segment alignment below 16 KiB')
-        packaged_so_files.append(runtime_output)
 
     manifest = {
         'schemaVersion': 1,
@@ -417,7 +397,7 @@ def audit_and_package(ndk, config, selected_keys, package_sources):
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
     licenses_dir = dist / 'licenses'
-    collect_licenses(licenses_dir, ndk, license_sources, needs_libcxx)
+    collect_licenses(licenses_dir, license_sources)
 
     if len(selected_keys) == len(LIBRARY_SPECS):
         runtime_zip_name = f'lwjgl-{lwjgl_version}-android-arm64.zip'
@@ -443,7 +423,7 @@ def audit_and_package(ndk, config, selected_keys, package_sources):
     packages = [runtime_package]
     if package_sources:
         all_licenses_dir = dist / 'licenses-all'
-        collect_licenses(all_licenses_dir, ndk, config['sources'].keys(), True)
+        collect_licenses(all_licenses_dir, config['sources'].keys())
         sources_package = dist / f'lwjgl-{lwjgl_version}-sources.zip'
         with zipfile.ZipFile(sources_package, 'w', zipfile.ZIP_DEFLATED) as archive:
             for name, item in config['sources'].items():

@@ -14,7 +14,6 @@
 | SPIRV-Tools | https://github.com/KhronosGroup/SPIRV-Tools | Apache-2.0 |
 | SPIRV-Headers | https://github.com/KhronosGroup/SPIRV-Headers | MIT 等，见源码许可 |
 | SPIRV-Cross | https://github.com/KhronosGroup/SPIRV-Cross | Apache-2.0 或 MIT |
-| libc++ | Android NDK / LLVM | Apache-2.0 WITH LLVM-exception |
 
 OpenAL Soft 单独作为共享库提供；分发方应保留 LGPL 通知、允许按许可替换/修改，
 并通过 `*-sources.zip` 与构建配方提供对应源码。不得将整个二进制包笼统声明为单一 BSD/MIT 许可证。
