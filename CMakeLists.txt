@@ -67,7 +67,7 @@ set(SPIRV_CROSS_CLI OFF CACHE BOOL "" FORCE)
 set(SPIRV_CROSS_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(SPIRV_CROSS_SKIP_INSTALL ON CACHE BOOL "" FORCE)
 add_subdirectory("${SOURCES}/spvc" spvc EXCLUDE_FROM_ALL)
-set_target_properties(spirv-cross-c-shared PROPERTIES VERSION "" SOVERSION "")
+set_target_properties(spirv-cross-c-shared PROPERTIES OUTPUT_NAME spirv-cross VERSION "" SOVERSION "")
 
 # glslang/SPIRV-Tools must be static inside shaderc, rather than unpublished
 # DT_NEEDED dependencies in the resulting Android package.

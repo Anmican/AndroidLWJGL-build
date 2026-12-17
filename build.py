@@ -72,7 +72,7 @@ LIBRARY_SPECS = {
         'licenses': ('shaderc', 'glslang', 'spirv-tools', 'spirv-headers'),
     },
     'spvc': {
-        'filename': 'libspirv-cross-c-shared.so',
+        'filename': 'libspirv-cross.so',
         'artifact': 'org.lwjgl:lwjgl-spvc',
         'target': 'spirv-cross-c-shared',
         'name': ('SPIRV-Cross', 'spvc'),
@@ -113,7 +113,7 @@ EXPORTS = {
         'shaderc_compiler_initialize',
         'shaderc_compile_into_spv',
     ],
-    'libspirv-cross-c-shared.so': [
+    'libspirv-cross.so': [
         'spvc_context_create',
         'spvc_context_create_compiler',
     ],

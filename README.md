@@ -15,7 +15,7 @@
 | `libfreetype.so` | `org.lwjgl:lwjgl-freetype` | FreeType 2.15.0；关闭可选外部压缩库和 HarfBuzz |
 | `libopenal.so` | `org.lwjgl:lwjgl-openal` | OpenAL Soft 1.25.2；Android OpenSL ES 后端，内嵌 HRTF |
 | `libshaderc.so` | `org.lwjgl:lwjgl-shaderc` | shaderc 2026.3；静态包含 glslang 和 SPIRV-Tools |
-| `libspirv-cross-c-shared.so` | `org.lwjgl:lwjgl-spvc` | SPIRV-Cross C API 0.68.0（`vulkan-sdk-1.4.341.0`） |
+| `libspirv-cross.so` | `org.lwjgl:lwjgl-spvc` | SPIRV-Cross C API 0.68.0（`vulkan-sdk-1.4.341.0`） |
 
 部分组件依赖 `libc++_shared.so`，该 C++ 运行时库由宿主启动器（如 AnmicanLauncher）APK 统一提供，**不再随本仓库的 ZIP 重复打包分发**；也没有额外的动态 `libffi.so`。
 
