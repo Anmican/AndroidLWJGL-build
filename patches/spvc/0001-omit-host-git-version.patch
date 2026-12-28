@@ -1,0 +1,13 @@
+Source archives lack Git metadata. Use the C API fallback instead of embedding the parent repository revision and configure time.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -368,7 +368,6 @@
+ 			${spirv-cross-c-sources})
+ 
+ 	target_include_directories(spirv-cross-c-shared PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+-	target_compile_definitions(spirv-cross-c-shared PRIVATE HAVE_SPIRV_CROSS_GIT_VERSION)
+ 
+ 	if (SPIRV_CROSS_ENABLE_GLSL)
+ 		target_sources(spirv-cross-c-shared PRIVATE ${spirv-cross-glsl-sources})

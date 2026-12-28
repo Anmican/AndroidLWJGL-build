@@ -1,6 +1,6 @@
 # libffi has an Autotools build upstream. This adapter deliberately supports only
 # Android AArch64 LP64 with NDK Clang, so Windows does not require MSYS/Autotools.
-set(FFI "${SOURCES}/libffi")
+dependency_source(FFI libffi)
 set(FFI_CONFIG "${CMAKE_CURRENT_BINARY_DIR}/ffi-config")
 file(MAKE_DIRECTORY "${FFI_CONFIG}")
 set(VERSION 3.8.0)

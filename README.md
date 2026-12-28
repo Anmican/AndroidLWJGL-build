@@ -1,117 +1,100 @@
 # AndroidLWJGL-build
 
-为 AnmicanLauncher 提供 **Android arm64-v8a / API 29+** 的 LWJGL 及其原生后端构建和打包。
-仓库只负责构建 LWJGL 原生库与依赖组件；JNA 已拆分为独立的 `AndroidJna-dispatch` 仓库。
-本地与 GitHub Actions 共用构建入口，带版本标签的构建将 ZIP 发布到 Release。
+为 Android `arm64-v8a`（API 29 及以上）交叉编译 LWJGL JNI 绑定和第三方原生库。游戏沿用原版 LWJGL Java JAR，宿主应用提供 `libc++_shared.so`。
 
-## 产物
+完整构建包含 Core、OpenGL、STB、TinyFD、VMA、FreeType、OpenAL Soft、shaderc 和 SPIRV-Cross。GLFW、SDL、jemalloc 和 jtracy 不在本项目的构建范围内。
 
-| 文件 | Maven 坐标 | 源码 |
-|---|---|---|
-| `liblwjgl.so` | `org.lwjgl:lwjgl` | LWJGL 3.4.3 core；静态包含 libffi 3.8.0 |
-| `liblwjgl_opengl.so` | `org.lwjgl:lwjgl-opengl` | LWJGL 3.4.3 OpenGL JNI；排除 Windows WGL |
-| `liblwjgl_stb.so` | `org.lwjgl:lwjgl-stb` | LWJGL 3.4.3 生成代码和随附 STB |
-| `liblwjgl_vma.so` | `org.lwjgl:lwjgl-vma` | LWJGL 3.4.3 生成代码、随附 VMA 3.4.0 / Vulkan headers |
-| `libfreetype.so` | `org.lwjgl:lwjgl-freetype` | FreeType 2.15.0；关闭可选外部压缩库和 HarfBuzz |
-| `libopenal.so` | `org.lwjgl:lwjgl-openal` | OpenAL Soft 1.25.2；Android OpenSL ES 后端，内嵌 HRTF |
-| `libshaderc.so` | `org.lwjgl:lwjgl-shaderc` | shaderc 2026.3；静态包含 glslang 和 SPIRV-Tools |
-| `libspirv-cross.so` | `org.lwjgl:lwjgl-spvc` | SPIRV-Cross C API 0.68.0（`vulkan-sdk-1.4.341.0`） |
+## 快速构建
 
-部分组件依赖 `libc++_shared.so`，该 C++ 运行时库由宿主启动器（如 AnmicanLauncher）APK 统一提供，**不再随本仓库的 ZIP 重复打包分发**；也没有额外的动态 `libffi.so`。
-
-不构建 SDL（由 [SDL 官方 Release](https://github.com/libsdl-org/SDL/releases) 单独引入），也不构建 jemalloc / jtracy / GLFW。
-游戏侧使用 `-Dorg.lwjgl.system.allocator=system`，不开启 `--tracy`。
-原版 26.3 会在启动引导中初始化 OpenGL 绑定，因此保留 `liblwjgl_opengl.so`；这不代表提供桌面 OpenGL 渲染后端。
-
-本项目只产出原生依赖，**不替换/重建 Java JAR，不接入 SDL Activity，不修改启动器，
-不决定 APK 打包和运行时加载路径**。
-
-## 配置说明（`build-manifest.json`）
-
-`build-manifest.json` 仅保留版本、源引用与 SHA-256 数据，构建与清单生成逻辑写在 [build.py](build.py)：
-
-- `lwjgl`：记录 LWJGL 主版本号及默认的 `compatibleVersions`（对应游戏 `version.json` 中 `libraries` 声明的版本字符串，例如 `"3.4.3"`、`"3.4.3-mojang"`）。
-- `overrides`：针对某个 Maven 坐标覆盖 `compatibleVersions`（例如 FreeType 2.15.0 覆盖 `"3.4.3"` 与 `"3.4.3-mojang-2.15.0"`），也可按需配置可选的 `replaces`（`{"sha256": [...], "reason": "..."}`），用于提示用户移除已淘汰的高危旧库。
-- `sources`：记录各上游仓库的 `repo`、`ref`（tag 或 commit）与源码包 `sha256`（以及需要展示版本的第三方库 `version`）。
-
-## 本地构建
-
-需要 Python **3.12+**、CMake **3.22.1+**、Ninja、Android NDK。
-本项目的 CI 工具链固定为 NDK **28.2.13676358**、CMake **3.22.1**。
+需要 Python 3.12 或更高版本、Git、Android NDK、CMake 和 Ninja。以下命令使用与 CI 相同的 Android 工具链，假设已安装 Android SDK 命令行工具并设置 `ANDROID_HOME`。
 
 ```sh
-python build.py --ndk /path/to/android-sdk/ndk/28.2.13676358 --sdk /path/to/android-sdk
+sdkmanager "ndk;28.2.13676358" "cmake;3.22.1"
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+python build.py
 ```
 
-Windows PowerShell：
+也可以用 `--ndk` 和 `--sdk` 直接指定 NDK 和 SDK 目录。首次构建会下载并校验源码、应用补丁，再通过 CMake 和 Ninja 编译。打包前会检查 ELF 架构、16 KiB 加载段对齐和动态依赖。
 
-```powershell
-python build.py --ndk "$env:LOCALAPPDATA/Android/Sdk/ndk/28.2.13676358" --sdk "$env:LOCALAPPDATA/Android/Sdk"
-```
+### 构建产物
 
-也可以设置 `ANDROID_NDK_HOME` 和 `ANDROID_HOME`，直接运行 `python build.py`。若 CMake / Ninja 在 PATH 中，`--sdk` 可省略；内存不足时可用 `--jobs 2`。
+完整构建输出到 `dist/`。
 
-只获取/验证源码或离线构建：
+| 文件 | 内容 |
+|---|---|
+| `lwjgl-android-arm64.zip` | 运行时原生库、分发清单和第三方许可文件 |
+| `manifest.json` | 与运行时 ZIP 内相同的清单，包含兼容版本、库路径、大小和 SHA-256 |
+| `lwjgl-sources.zip` | 上游源码归档、构建脚本、清单、补丁和许可文件 |
+| `SHA256SUMS` | 上述三个文件的 SHA-256 校验值 |
+
+### 局部构建
 
 ```sh
+# 构建所有版本的 Core
+python build.py --only core
+
+# 只构建适用于 LWJGL 3.3.1 的 Core 和 OpenGL
+python build.py --only core --only opengl --for-version 3.3.1
+```
+
+`--only` 可重复指定，组件名取自 [build-manifest.json](build-manifest.json) 中的 `bindings` 和 `libraries`。选取部分目标时，构建仍会准备全部锁定源码，只编译选中的目标及其依赖。结果写入 `build/partial/`，不生成源码包，也不改动 `dist/`。
+
+### 离线构建
+
+```sh
+# 联网准备源码和补丁，无需编译
 python build.py --fetch-only
-python build.py --offline --ndk /path/to/ndk --sdk /path/to/sdk
+
+# 使用已缓存的源码归档
+python build.py --offline
 ```
 
-只编译打包单个组件作为局部热更包（例如只升级 FreeType，保留同组内其他组件）：
+`.cache/` 只保存通过 SHA-256 校验的原始源码归档。保留该目录即可在清理 `build/` 后离线重建。
 
-```sh
-python build.py --only freetype --ndk /path/to/ndk --sdk /path/to/sdk
-```
+从 `lwjgl-sources.zip` 重建时，先解压源码包，将 `sources/` 中的归档放入 `build-recipe/.cache/`，再进入 `build-recipe/` 执行 `python build.py --offline`。
 
-## 交换清单与发布
+## 选择原生库
 
-推送 `main` 分支或 PR 只执行构建、检查并上传 Actions artifact；推送带版本号的标签（例如 `3.4.3-android.1`）后自动创建 GitHub Release。
+分发清单使用 `schemaVersion: 2`。同一 Maven 坐标可以有多个原生版本，库文件按 `arm64-v8a/<组件>/<原生版本>/<文件名>` 分目录存放。仅支持 schema 1 的导入器无法直接使用此包。
 
-Release 附件：
+运行时按 Java 依赖的 Maven 坐标匹配分发清单中的 `artifact`，再检查 Java 版本是否在 `compatibleVersions` 中。通过 `path` 读取对应 SO，并按 `sha256` 校验。清单中的 `version` 表示原生源码版本。
 
-- `lwjgl-3.4.3-android-arm64.zip`：轻量运行时包，仅包含 `manifest.json`、`arm64-v8a/*.so` 与 `licenses/`。
-- `lwjgl-3.4.3-sources.zip`：完整对应源码归档（`sources/`）、构建脚本与配置（`build-recipe/`）以及全量第三方许可证（`licenses/`），满足 LGPL 等开源合规及离线重建需求。
-- `manifest.json`：运行时 ZIP 内的标准交换清单副本。
-- `SHA256SUMS`：全部发布 ZIP 的 SHA-256 校验文件。
+例如，使用 LWJGL 3.3.1 的游戏需要 3.3.1 的 Core 和 OpenGL，但可以使用从 3.3.3 源码编译的 STB 和 TinyFD。
 
-运行时 ZIP 根目录的 `manifest.json` 结构如下（`schemaVersion` 为 `1`）：
+| 组件 | 原生源码版本 | 兼容的 Java 绑定版本 |
+|---|---|---|
+| Core、OpenGL | 3.3.1 | 3.3.1 |
+| Core、OpenGL | 3.3.3 | 3.3.3 |
+| STB、TinyFD | 3.3.3 | 3.3.1、3.3.3 |
+| Core、OpenGL、STB、VMA | 3.4.3 | 3.4.3、3.4.3-mojang |
+| FreeType | 2.15.0 | 3.3.3、3.4.3、3.4.3-mojang-2.15.0 |
+| OpenAL Soft | 1.25.2 | 3.3.1、3.3.3、3.4.3、3.4.3-mojang |
+| shaderc | 2026.3 | 3.4.3、3.4.3-mojang |
+| SPIRV-Cross | 1.4.341.0 | 3.4.3、3.4.3-mojang |
 
-```json
-{
-  "schemaVersion": 1,
-  "abi": "arm64-v8a",
-  "minAndroidApi": 29,
-  "libraries": [
-    {
-      "name": "FreeType 2.15.0",
-      "artifact": "org.lwjgl:lwjgl-freetype",
-      "path": "arm64-v8a/libfreetype.so",
-      "compatibleVersions": ["3.4.3", "3.4.3-mojang-2.15.0"],
-      "size": 807216,
-      "sha256": "...",
-      "group": {
-        "name": "LWJGL",
-        "version": "3.4.3"
-      }
-    }
-  ]
-}
-```
+`--for-version` 精确匹配单个 Java 绑定版本。例如，`--for-version 3.4.3-mojang` 不会选中版本为 `3.4.3-mojang-2.15.0` 的 FreeType 绑定。
 
-- `compatibleVersions` 表示该 `.so` 适配的 Minecraft `version.json` 中的库版本字符串。
-- `group` 用于把同一组库归类展示，同时允许通过导入新包局部替换组内单个组件（如仅热更新 `org.lwjgl:lwjgl-freetype`）。
-- 可选字段 `replaces` 仅在确实存在需要淘汰的旧版本哈希时提供；启动器导入时若检测到匹配 `sha256` 的旧库，可提示用户确认删除，防止误切回高危旧版本。
+## 维护构建配置
 
-脚本自动检查 AArch64 ELF、至少 16 KiB 的 LOAD 段对齐、动态依赖白名单及关键导出符号；链接使用 `--no-undefined`。
+### 源码和补丁
 
-## 构建适配与来源
+[sources.lock.json](sources.lock.json) 锁定上游仓库、Git 引用、源码归档 SHA-256 和补丁顺序。每个键对应 `build/sources/` 下的一个目录，例如 `lwjgl3.3.3` 对应 `build/sources/lwjgl3.3.3/`。
 
-参考 [AngelAuraMC/lwjgl3](https://github.com/AngelAuraMC/lwjgl3) 的 `wip/rebase_3.4.1` 分支（阅读时 commit `702c2102a2876cdf67d1d57f6819fa2d458217d9`）：
-采用 NDK 编译 Linux/POSIX 原生层和静态 libffi 的思路。本项目构建脚本独立实现，直接使用官方 3.4.3 已生成的 JNI 源码，不采用其预编译 SO、Java 补丁或下载 latest 的方式。
+[patches/](patches/) 按上游项目存放 Git 补丁。LWJGL 共用补丁放在 `patches/lwjgl/`，版本专用补丁放在 `patches/lwjgl/<版本号>/`。各目录独立编号，应用顺序由锁文件中的 `patches` 列表决定。归档或补丁内容变化后，构建脚本会重新解压对应源码并应用补丁。
 
-第三方源码仍适用各自许可证，见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+### 组件和编译规则
 
-## 许可说明
+[build-manifest.json](build-manifest.json) 为每个组件声明显示名称 `name`、Maven 坐标 `artifact` 和输出文件名 `filename`。同一坐标和 Java 版本只能匹配一个原生实现。
 
-本仓库自身的构建脚本与配置采用 [MIT 协议](LICENSE)开源；第三方上游源码及编译产物各自保留其原有许可证，详情见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+- **`bindings`** 以 LWJGL 模块名为键。`variants` 将锁文件中的源码名映射到兼容的 Java 版本列表。[lwjgl.cmake](cmake/lwjgl.cmake) 编译上游生成的 JNI 源码，Core 静态链接 [libffi](cmake/libffi.cmake)。
+- **`libraries`** 以第三方项目名为键。`compatibleVersions` 列出兼容的 Java 版本。例如 `openal` 使用 `build/sources/openal/` 中的源码，由 [openal.cmake](cmake/openal.cmake) 配置上游项目。
+
+[build.py](build.py) 解析清单并将所选目标传给 [CMake](CMakeLists.txt)。各项目的编译脚本负责链接依赖，并通过 `dependency_source` 记录需要随包分发许可文件的额外源码。CMake 在 `build/cmake/` 中构建，将原生库安装到 `build/install/` 供打包使用。
+
+## 持续集成与发布
+
+[GitHub Actions](.github/workflows/build.yml) 在推送到 `main`、提交 PR 或推送匹配规则的标签时执行相同的完整构建，并上传 `dist/`。源码缓存键取自 `sources.lock.json` 的摘要。
+
+推送匹配规则的标签（例如 `2026.12.28` 或 `2026.12.28.1`）后，发布任务下载本次构建产物，校验 `SHA256SUMS` 并创建 GitHub Release。标签只用于发布，不写入分发清单或压缩包。
+
+第三方项目及许可见 [THIRD-PARTY.md](THIRD-PARTY.md)。

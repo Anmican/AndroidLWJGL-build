@@ -1,0 +1,17 @@
+LWJGL resolves SPIRV-Tools functions that Shaderc does not call, so retain their archive members in libshaderc.so.
+
+diff --git a/libshaderc/CMakeLists.txt b/libshaderc/CMakeLists.txt
+--- a/libshaderc/CMakeLists.txt
++++ b/libshaderc/CMakeLists.txt
+@@ -70,7 +70,10 @@
+ )
+ 
+ target_link_libraries(shaderc PRIVATE ${SHADERC_LIBS})
+-target_link_libraries(shaderc_shared PRIVATE ${SHADERC_LIBS})
++set(SHADERC_SHARED_LIBS ${SHADERC_LIBS})
++list(REMOVE_ITEM SHADERC_SHARED_LIBS SPIRV-Tools)
++target_link_libraries(shaderc_shared PRIVATE ${SHADERC_SHARED_LIBS}
++  -Wl,--whole-archive SPIRV-Tools -Wl,--no-whole-archive)
+ 
+ shaderc_add_tests(
+   TEST_PREFIX shaderc

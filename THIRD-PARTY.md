@@ -1,11 +1,11 @@
 # Third-party sources
 
-[build-manifest.json](build-manifest.json) 是各上游仓库引用和源码包 SHA-256 的唯一来源。
+[sources.lock.json](sources.lock.json) 是各上游仓库引用和源码包 SHA-256 的唯一来源。
 发布中的 `*-sources.zip` 包含对应锁定源码归档，各运行时 ZIP 包含对应组件的许可证 / NOTICE / COPYING / COPYRIGHT 文件。
 
 | Component | Upstream | License |
 |---|---|---|
-| LWJGL | https://github.com/LWJGL/lwjgl3 | BSD-3-Clause；随附 STB、VMA、Vulkan headers、liburing 等保留其源码许可 |
+| LWJGL | https://github.com/LWJGL/lwjgl3 | BSD-3-Clause，随附的第三方源码保留各自的许可证。 |
 | libffi | https://github.com/libffi/libffi | MIT-style |
 | FreeType | https://github.com/freetype/freetype | FreeType License 或 GPLv2；此制品按 FreeType License 分发 |
 | OpenAL Soft | https://github.com/kcat/openal-soft | LGPL-2.0-or-later；另有随附依赖的许可 |

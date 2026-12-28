@@ -1,0 +1,13 @@
+Include the declarations needed by stb_dxt.h, as in LWJGL 3.4.
+
+diff --git a/modules/lwjgl/stb/src/generated/c/org_lwjgl_stb_STBDXT.c b/modules/lwjgl/stb/src/generated/c/org_lwjgl_stb_STBDXT.c
+--- a/modules/lwjgl/stb/src/generated/c/org_lwjgl_stb_STBDXT.c
++++ b/modules/lwjgl/stb/src/generated/c/org_lwjgl_stb_STBDXT.c
+@@ -7,6 +7,7 @@
+ DISABLE_WARNINGS()
+ #define STB_DXT_IMPLEMENTATION
+ #define STB_DXT_STATIC
++#include <string.h>
+ #include "stb_dxt.h"
+ ENABLE_WARNINGS()
+ 

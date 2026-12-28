@@ -1,0 +1,24 @@
+Use upstream libffi on AArch64 with LWJGL 3.3 bindings.
+
+diff --git a/modules/lwjgl/core/src/generated/c/org_lwjgl_system_libffi_LibFFI.c b/modules/lwjgl/core/src/generated/c/org_lwjgl_system_libffi_LibFFI.c
+--- a/modules/lwjgl/core/src/generated/c/org_lwjgl_system_libffi_LibFFI.c
++++ b/modules/lwjgl/core/src/generated/c/org_lwjgl_system_libffi_LibFFI.c
+@@ -8,6 +8,18 @@
+ DISABLE_WARNINGS()
+ #define FFI_BUILDING
+ #include "ffi.h"
++
++/* Match the unavailable ABI values in LWJGL's bundled AArch64 header. */
++#define FFI_GNUW64 -1
++#define FFI_UNIX64 -1
++#define FFI_EFI64 -1
++#define FFI_STDCALL -1
++#define FFI_THISCALL -1
++#define FFI_FASTCALL -1
++#define FFI_MS_CDECL -1
++#define FFI_PASCAL -1
++#define FFI_REGISTER -1
++#define FFI_VFP -1
+ ENABLE_WARNINGS()
+ typedef void (*FFI_FN_TYPE)(void);
+ typedef void (*FFI_CLOSURE_FUN)(ffi_cif*, void*, void**, void*);

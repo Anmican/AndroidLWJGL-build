@@ -1,0 +1,11 @@
+# Skip desktop dependency probes and installation of assets outside the runtime.
+foreach(option UTILS EXAMPLES ENABLE_MODULES RTKIT INSTALL INSTALL_CONFIG INSTALL_HRTF_DATA INSTALL_AMBDEC_PRESETS)
+    set(ALSOFT_${option} OFF CACHE BOOL "" FORCE)
+endforeach()
+foreach(backend OBOE PIPEWIRE PULSEAUDIO ALSA OSS SOLARIS JACK PORTAUDIO)
+    set(ALSOFT_BACKEND_${backend} OFF CACHE BOOL "" FORCE)
+endforeach()
+set(CMAKE_DISABLE_FIND_PACKAGE_SDL3 ON)
+set(CMAKE_DISABLE_FIND_PACKAGE_PkgConfig ON)
+add_subdirectory("${SOURCES}/openal" openal EXCLUDE_FROM_ALL)
+set(native_target OpenAL)

@@ -1,0 +1,14 @@
+glslang tests this at configure time; a generator expression is truthy even when skip-install is enabled. Install only our runtime targets.
+
+diff --git a/third_party/CMakeLists.txt b/third_party/CMakeLists.txt
+--- a/third_party/CMakeLists.txt
++++ b/third_party/CMakeLists.txt
+@@ -92,7 +92,7 @@
+       # Glslang tests are off by default. Turn them on if testing Shaderc.
+       set(GLSLANG_TESTS ON)
+     endif()
+-    set(GLSLANG_ENABLE_INSTALL $<NOT:${SKIP_GLSLANG_INSTALL}>)
++    set(GLSLANG_ENABLE_INSTALL OFF)
+     set(ENABLE_HLSL "${SHADERC_ENABLE_HLSL}")
+     add_subdirectory(${SHADERC_GLSLANG_DIR} glslang)
+   endif()
