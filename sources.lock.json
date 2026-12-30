@@ -1,14 +1,4 @@
 {
-  "lwjgl3.3.1": {
-    "repo": "LWJGL/lwjgl3",
-    "ref": "3.3.1",
-    "sha256": "bcb4da2014cee86b3cb24fde3fcf3fcc600957bac62ed0d12ba997050e0e34b9",
-    "patches": [
-      "lwjgl/0001-ndk-liburing.patch",
-      "lwjgl/0002-aarch64-libffi-abis.patch",
-      "lwjgl/3.3.1/0001-android-uio.patch"
-    ]
-  },
   "lwjgl3.3.3": {
     "repo": "LWJGL/lwjgl3",
     "ref": "3.3.3",
@@ -18,6 +8,11 @@
       "lwjgl/0002-aarch64-libffi-abis.patch",
       "lwjgl/3.3.3/0001-stb-dxt-string.patch"
     ]
+  },
+  "lwjgl3.4.1": {
+    "repo": "LWJGL/lwjgl3",
+    "ref": "3.4.1",
+    "sha256": "86f22fa70bdb8dbf9ea205daa0e9d88dd80fa7cecbd60025f687b7400edb11fd"
   },
   "lwjgl3.4.3": {
     "repo": "LWJGL/lwjgl3",
@@ -31,6 +26,11 @@
     "repo": "libffi/libffi",
     "ref": "v3.8.0",
     "sha256": "bf40d752d8f5fd4505bcd1c7d4208ea87fd12c91f087e359651c776748352dc0"
+  },
+  "jemalloc": {
+    "repo": "jemalloc/jemalloc",
+    "ref": "5.3.1",
+    "sha256": "7b30f6116f11d736badd48c903cba2b3344a88d62e3a7b892434f870e860b1c0"
   },
   "freetype": {
     "repo": "freetype/freetype",

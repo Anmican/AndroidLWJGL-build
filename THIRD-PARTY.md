@@ -7,6 +7,7 @@
 |---|---|---|
 | LWJGL | https://github.com/LWJGL/lwjgl3 | BSD-3-Clause，随附的第三方源码保留各自的许可证。 |
 | libffi | https://github.com/libffi/libffi | MIT-style |
+| jemalloc | https://github.com/jemalloc/jemalloc | BSD-2-Clause |
 | FreeType | https://github.com/freetype/freetype | FreeType License 或 GPLv2；此制品按 FreeType License 分发 |
 | OpenAL Soft | https://github.com/kcat/openal-soft | LGPL-2.0-or-later；另有随附依赖的许可 |
 | shaderc | https://github.com/google/shaderc | Apache-2.0 |

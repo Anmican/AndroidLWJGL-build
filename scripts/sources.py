@@ -20,6 +20,15 @@ def source_archive_path(name, item):
     return CACHE / f'{name}-{safe_ref_name(version)}.tar.gz'
 
 
+def source_commit(name, item):
+    # GitHub records the resolved commit in the tar archive's global PAX header.
+    with tarfile.open(source_archive_path(name, item)) as archive:
+        commit = archive.pax_headers.get('comment', '')
+    if not re.fullmatch(r'[0-9a-f]{40}', commit):
+        raise ValueError(f'Missing or invalid commit in source archive: {name}')
+    return commit
+
+
 def apply_patches(source, patches):
     if not patches:
         return

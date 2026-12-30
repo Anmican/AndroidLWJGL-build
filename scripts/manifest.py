@@ -8,67 +8,44 @@ from .common import ABI
 @dataclass(frozen=True)
 class Component:
     key: str
-    name: str
-    artifact: str
-    filename: str
     source: str
-    version: str
-    compatible: tuple[str, ...]
-    is_binding: bool
+    filename: str
+    series: str | None = None
 
     @property
     def installed_path(self):
-        directory = Path(ABI) / self.source if self.is_binding else Path(ABI)
+        directory = Path(ABI) / self.source if self.series else Path(ABI)
         return directory / self.filename
 
     @property
     def package_path(self):
-        # Keep the existing archive layout for LWJGL Core.
-        directory = 'lwjgl' if self.key == 'core' else self.key
-        return Path(ABI) / directory / self.version / self.filename
+        return Path('lwjgl', self.series, self.filename) if self.series else Path(self.filename)
 
 
 def components(config, sources):
     result = []
-    seen = set()
-
-    def add(key, spec, source, versions, *, is_binding):
-        if not re.fullmatch(r'lib[A-Za-z0-9_.+-]+[.]so', spec['filename']):
-            raise ValueError(f'Invalid shared library filename for {key}')
-        if source not in sources:
-            raise ValueError(f'Unknown source for {key}: {source}')
-        upstream = sources[source]
-        if is_binding and upstream['repo'] != 'LWJGL/lwjgl3':
-            raise ValueError(f'{key} requires an LWJGL source')
-        if not isinstance(versions, list) or not versions:
-            raise ValueError(f'Empty compatibleVersions for {key}')
-        for version in versions:
-            pair = (spec['artifact'], version)
-            if not isinstance(version, str) or not version or pair in seen:
-                raise ValueError(f'Invalid or ambiguous component: {key} {version}')
-            seen.add(pair)
-        result.append(Component(
-            key, spec['name'], spec['artifact'], spec['filename'], source,
-            upstream['ref' if is_binding else 'version'], tuple(versions), is_binding,
-        ))
-
-    for module, spec in config['bindings'].items():
-        if not spec['variants']:
-            raise ValueError(f'Empty binding: {module}')
-        for source, versions in spec['variants'].items():
-            add(module, spec, source, versions, is_binding=True)
-
-    for key, spec in config['libraries'].items():
-        add(key, spec, key, spec['compatibleVersions'], is_binding=False)
-
-    if not result or len({c.installed_path for c in result}) != len(result):
-        raise ValueError('Expected a nonempty list of unique library paths')
+    for key, spec in config['bindings'].items():
+        refs = spec.get('sources')
+        if not isinstance(refs, list) or not refs:
+            raise ValueError(f'{key}: sources must be a non-empty list')
+        for source in refs:
+            item = sources[source]
+            if item['repo'] != 'LWJGL/lwjgl3' or not re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+', item['ref']):
+                raise ValueError(f'Invalid LWJGL source: {source}')
+            result.append(Component(key, source, spec['filename'], item['ref'].rsplit('.', 1)[0]))
+    for key, filename in config['libraries'].items():
+        result.append(Component(key, key, filename))
+    for c in result:
+        if c.source not in sources or not re.fullmatch(r'lib[A-Za-z0-9_.+-]+[.]so', c.filename):
+            raise ValueError(f'Invalid component: {c.key}')
+    if not result or len({c.package_path for c in result}) != len(result):
+        raise ValueError('Expected unique output paths')
     return result
 
 
-def select_components(available, only, version):
+def select_components(available, only, series):
     selected = [c for c in available if (not only or c.key in only)
-                and (not version or version in c.compatible)]
+                and (not series or c.series in (None, series))]
     if not selected or set(only or []) - {c.key for c in selected}:
         raise ValueError('No matching implementation for requested component(s)')
     return selected, selected == available

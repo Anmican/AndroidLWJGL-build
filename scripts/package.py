@@ -1,4 +1,3 @@
-import json
 import os
 import platform
 import re
@@ -6,7 +5,7 @@ import shutil
 import subprocess
 import zipfile
 
-from .common import ABI, MIN_ANDROID_API, ROOT, SOURCES, digest, run
+from .common import ROOT, SOURCES, run
 from .sources import source_archive_path
 
 SYSTEM_LIBRARIES = {
@@ -25,17 +24,53 @@ def add_file(archive, path, name):
         shutil.copyfileobj(source, target)
 
 
-def add_licenses(archive, source_names):
+def license_files(name, source_names, selected):
+    source = SOURCES / name
+    if name == 'freetype':
+        # LICENSE.TXT describes the choices. The FreeType License itself is here.
+        yield source / 'docs/FTL.TXT'
+
+    modules = set()
+    if selected and name.startswith('lwjgl'):
+        modules = {c.key for c in selected if c.source == name} | {'core'}
+        if 'vma' in modules:
+            modules.add('vulkan')
+
+    for path in source.rglob('*'):
+        filename = path.name.lower()
+        if not any(word in filename for word in ('license', 'copying', 'notice', 'copyright')):
+            continue
+        if filename.endswith(('.cfg', '.py', '.xml')) or filename.startswith(('no-copyright', 'update-copyright')):
+            continue
+        if not path.is_file():
+            continue
+        parts = path.relative_to(source).parts
+        if modules and len(parts) > 1:
+            if len(parts) < 4 or parts[0] != 'modules' or parts[2] not in modules:
+                continue
+        # Older caches may contain duplicate dependency trees under shaderc.
+        if name == 'shaderc' and len(parts) > 2 and parts[0] == 'third_party' and parts[1] in source_names:
+            continue
+        yield path
+
+
+def add_licenses(archive, source_names, selected=None):
+    seen = {}
+    aliases = []
     for name in sorted(source_names):
-        source = SOURCES / name
-        for path in sorted(source.rglob('*')):
-            if not path.is_file() or not any(word in path.name.lower() for word in ('license', 'copying', 'notice', 'copyright')):
-                continue
-            relative = path.relative_to(source)
-            # Older caches may still contain duplicate dependency trees under shaderc.
-            if name == 'shaderc' and relative.parts[0] == 'third_party' and len(relative.parts) > 2 and relative.parts[1] in source_names:
-                continue
-            add_file(archive, path, f'licenses/{name}/{relative.as_posix()}')
+        for path in sorted(license_files(name, source_names, selected), key=lambda p: p.as_posix()):
+            target = 'licenses/' + path.relative_to(SOURCES).as_posix()
+            if selected:
+                # Compare text without whitespace differences, but ship the original bytes.
+                content = b' '.join(path.read_bytes().removeprefix(b'\xef\xbb\xbf').split())
+                if content in seen:
+                    aliases.append(f'{target} -> {seen[content]}')
+                    continue
+                seen[content] = target
+            add_file(archive, path, target)
+    if aliases:
+        archive.writestr(zipfile.ZipInfo('licenses/aliases.txt', (1980, 1, 1, 0, 0, 0)),
+                         '\n'.join(aliases) + '\n', compress_type=zipfile.ZIP_DEFLATED)
 
 
 def package(ndk, sources, selected, dependencies, install, output, package_sources):
@@ -46,7 +81,6 @@ def package(ndk, sources, selected, dependencies, install, output, package_sourc
     allowed = SYSTEM_LIBRARIES | {c.filename for c in selected}
     strip = tools / ('llvm-strip' + suffix)
 
-    libraries = []
     license_sources = {c.source for c in selected} | set(dependencies)
 
     for component in selected:
@@ -65,35 +99,14 @@ def package(ndk, sources, selected, dependencies, install, output, package_sourc
             if line.strip().startswith('LOAD') and int(line.split()[-1], 16) < 16384:
                 raise RuntimeError('ELF segment alignment below 16 KiB: ' + name)
 
-        entry = {
-            'name': f"{component.name} {component.version}",
-            'artifact': component.artifact,
-            'version': component.version,
-            'path': component.package_path.as_posix(),
-            'compatibleVersions': list(component.compatible),
-            'size': file.stat().st_size,
-            'sha256': digest(file),
-        }
-        libraries.append(entry)
-
-    manifest = {
-        'schemaVersion': 2,
-        'abi': ABI,
-        'minAndroidApi': MIN_ANDROID_API,
-        'libraries': libraries,
-    }
-    manifest_path = output / 'manifest.json'
-    manifest_path.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')
-
     runtime_package = output / 'lwjgl-android-arm64.zip'
     with zipfile.ZipFile(runtime_package, 'w') as archive:
-        add_file(archive, manifest_path, 'manifest.json')
-        for component, entry in zip(selected, libraries, strict=True):
-            add_file(archive, install / component.installed_path, entry['path'])
-        add_licenses(archive, license_sources)
+        for component in selected:
+            add_file(archive, install / component.installed_path, component.package_path.as_posix())
+        add_licenses(archive, license_sources, selected)
     print('Package:', runtime_package, flush=True)
 
-    packages = [runtime_package, manifest_path]
+    packages = [runtime_package]
     if package_sources:
         sources_package = output / 'lwjgl-sources.zip'
         with zipfile.ZipFile(sources_package, 'w') as archive:

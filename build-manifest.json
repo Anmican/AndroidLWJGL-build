@@ -1,75 +1,45 @@
 {
   "bindings": {
     "core": {
-      "name": "LWJGL Core",
-      "artifact": "org.lwjgl:lwjgl",
       "filename": "liblwjgl.so",
-      "variants": {
-        "lwjgl3.3.1": ["3.3.1"],
-        "lwjgl3.3.3": ["3.3.3"],
-        "lwjgl3.4.3": ["3.4.3", "3.4.3-mojang"]
-      }
+      "sources": [
+        "lwjgl3.3.3",
+        "lwjgl3.4.3"
+      ]
     },
     "opengl": {
-      "name": "LWJGL OpenGL",
-      "artifact": "org.lwjgl:lwjgl-opengl",
       "filename": "liblwjgl_opengl.so",
-      "variants": {
-        "lwjgl3.3.1": ["3.3.1"],
-        "lwjgl3.3.3": ["3.3.3"],
-        "lwjgl3.4.3": ["3.4.3", "3.4.3-mojang"]
-      }
+      "sources": [
+        "lwjgl3.3.3",
+        "lwjgl3.4.3"
+      ]
     },
     "stb": {
-      "name": "LWJGL STB",
-      "artifact": "org.lwjgl:lwjgl-stb",
       "filename": "liblwjgl_stb.so",
-      "variants": {
-        "lwjgl3.3.3": ["3.3.1", "3.3.3"],
-        "lwjgl3.4.3": ["3.4.3", "3.4.3-mojang"]
-      }
+      "sources": [
+        "lwjgl3.3.3",
+        "lwjgl3.4.3"
+      ]
     },
     "tinyfd": {
-      "name": "LWJGL TinyFD",
-      "artifact": "org.lwjgl:lwjgl-tinyfd",
       "filename": "liblwjgl_tinyfd.so",
-      "variants": {
-        "lwjgl3.3.3": ["3.3.1", "3.3.3"]
-      }
+      "sources": [
+        "lwjgl3.3.3",
+        "lwjgl3.4.1"
+      ]
     },
     "vma": {
-      "name": "LWJGL VMA",
-      "artifact": "org.lwjgl:lwjgl-vma",
       "filename": "liblwjgl_vma.so",
-      "variants": {
-        "lwjgl3.4.3": ["3.4.3", "3.4.3-mojang"]
-      }
+      "sources": [
+        "lwjgl3.4.3"
+      ]
     }
   },
   "libraries": {
-    "freetype": {
-      "name": "FreeType",
-      "artifact": "org.lwjgl:lwjgl-freetype",
-      "filename": "libfreetype.so",
-      "compatibleVersions": ["3.3.3", "3.4.3", "3.4.3-mojang-2.15.0"]
-    },
-    "openal": {
-      "name": "OpenAL Soft",
-      "artifact": "org.lwjgl:lwjgl-openal",
-      "filename": "libopenal.so",
-      "compatibleVersions": ["3.3.1", "3.3.3", "3.4.3", "3.4.3-mojang"]
-    },
-    "shaderc": {
-      "name": "shaderc",
-      "artifact": "org.lwjgl:lwjgl-shaderc",
-      "filename": "libshaderc.so",
-      "compatibleVersions": ["3.4.3", "3.4.3-mojang"]
-    },
-    "spvc": {
-      "name": "SPIRV-Cross",
-      "artifact": "org.lwjgl:lwjgl-spvc",
-      "filename": "libspirv-cross.so",
-      "compatibleVersions": ["3.4.3", "3.4.3-mojang"]
-    }
+    "jemalloc": "libjemalloc.so",
+    "freetype": "libfreetype.so",
+    "openal": "libopenal.so",
+    "shaderc": "libshaderc.so",
+    "spvc": "libspirv-cross.so"
   }
 }
